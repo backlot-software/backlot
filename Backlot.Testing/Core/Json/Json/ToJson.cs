@@ -196,7 +196,7 @@ public class ToJson
         var role = origin.Presents<IOrder>();
         
         // Create the "child" role
-        role.Total = Acting.New<IMoney>();
+        role.Total = Acting.New<IToJsonMoney>();
         // Change properties of the "Child" role
         role.Total.Value = (decimal)100.10;
         
@@ -481,6 +481,11 @@ public class ToJson
         public int? Number1 { get; set; }
         public int? Number2 { get; set; }
     }
+
+    public interface IToJsonMoney : IRole
+    {
+        decimal Value { get; set; }
+    }
     
     /// <summary>
     /// Representing a test role using another role as a property
@@ -488,7 +493,7 @@ public class ToJson
     public interface IOrder : IRole
     {
         public string Name { get; set; }
-        public IMoney Total { get; set; }
+        public IToJsonMoney Total { get; set; }
     }
 
     #endregion
