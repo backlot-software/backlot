@@ -472,6 +472,13 @@ public class ToJson
 
         public string Uid { get; set; } = null!;
     }
+
+    public class Formula
+    {
+        public string Operation { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+    }
     
     /// <summary>
     /// Representing a test role using another role as a property
