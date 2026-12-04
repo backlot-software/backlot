@@ -136,7 +136,7 @@ public class RoleSerialization
         var formulaJsn = formula.ToJson (Strategy.SerializeForPersistance);
         
         var order = formulaJsn.Presents<IPersistedOrder>();
-        order.Total = Acting.New<IMoney>();
+        order.Total = Acting.New<IRoleSerializationMoney>();
         order.Total.Value = (decimal)100.10;
         var orderJson = order.ToJson(Strategy.SerializeForPersistance);
         
@@ -189,13 +189,18 @@ public class RoleSerialization
         public int? Number2 { get; set; }
         public string Uid { get; set; } = null!;
     }
+    
+    public interface IRoleSerializationMoney : IRole
+    {
+        decimal Value { get; set; }
+    }
 
     /// <summary>
     /// Representing a test role using another role as a property
     /// </summary>
     public interface IPersistedOrder : IPersist
     {
-        public IMoney Total { get; set; }
+        public IRoleSerializationMoney Total { get; set; }
     }
 
     #endregion
