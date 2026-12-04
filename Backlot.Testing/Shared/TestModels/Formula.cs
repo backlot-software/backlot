@@ -12,7 +12,7 @@
     public string Uid { get; set; } = null!;
 }*/
 
-public class FormulaAlias
+/*public class FormulaAlias
 {
     public string HelloWorld => "HelloWorld";
     public string Op { get; set; } = null!;
@@ -22,4 +22,4 @@ public class FormulaAlias
     public string Name => "Example which can presents it self as an IFormula Role";
 
     public string Uid { get; set; } = null!;
-}
+}*/
