@@ -205,4 +205,16 @@ public class GetRoleName
         // Assert
         Assert.That(resultDb, Is.EqualTo("FormulaSelf"));
     }
+    
+    #region Test Models
+
+    public class Formula
+    {
+        public string Operation { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+        public string Uid { get; set; } = null!;
+    }
+
+    #endregion
 }

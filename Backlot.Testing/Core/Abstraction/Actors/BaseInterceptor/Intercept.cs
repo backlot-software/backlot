@@ -265,6 +265,11 @@ public class Intercept
     }
 
     #region Test Models
+    
+    public class Formula
+    {
+        public int? Number1 { get; set; }
+    }
 
     public interface IFormulaGroupTyped : IPersist
     {

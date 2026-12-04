@@ -106,7 +106,7 @@ public class Presents
         // Arrange
         DefaultSetup();
         
-        var initial = new Formula()
+        var initial = new FormulaWithUid()
         {
             Uid = "023d02600ded",
             Number1 = 7,
@@ -454,6 +454,21 @@ public class Presents
     #endregion
 
     #region Test Models
+    
+    public class FormulaWithUid
+    {
+        public string Operation { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+        public string Uid { get; set; } = null!;
+    }
+    
+    public class Formula
+    {
+        public string Operation { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+    }
 
     public interface ICard : IPersist
     {

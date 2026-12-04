@@ -262,6 +262,14 @@ public class SameUidRoleUpdates
 
     #region Test Models
 
+    public class Formula
+    {
+        public string Operation { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+        public string Uid { get; set; } = null!;
+    }
+
     /// <summary>
     /// Incomplete object which can be presented as an IFormula
     /// </summary>
