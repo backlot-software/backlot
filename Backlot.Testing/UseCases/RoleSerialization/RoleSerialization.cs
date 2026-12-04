@@ -181,6 +181,14 @@ public class RoleSerialization
     }
 
     #region Test Models
+    
+    public class FormulaAlias
+    {
+        public string Op { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+        public string Uid { get; set; } = null!;
+    }
 
     /// <summary>
     /// Representing a test role using another role as a property
