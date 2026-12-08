@@ -298,3 +298,4 @@ API.http
 Backlot.CI.slnf
 local.jsonsettings.json
 appsettings.json
+!Backlot.Start/appsettings.json
