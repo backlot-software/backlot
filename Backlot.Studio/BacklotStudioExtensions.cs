@@ -1,9 +1,11 @@
 using Backlot.Authentication.Razor;
+using Backlot.Services.AI;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
+// ReSharper disable InconsistentNaming
 
 namespace Backlot.Studio;
 
@@ -41,7 +43,8 @@ public static class BacklotStudioExtensions
         this IServiceCollection services,
         IConfiguration? configuration,
         Action<BacklotStudioOptions>? configure = null,
-        Action<BacklotSignInOptions>? configureSignIn = null)
+        Action<BacklotSignInOptions>? configureSignIn = null,
+        bool includeAI = true)
     {
         ArgumentNullException.ThrowIfNull(services);
 
@@ -75,6 +78,13 @@ public static class BacklotStudioExtensions
             configureSignIn?.Invoke(signIn);
         });
 
+        if (includeAI)
+        {
+            // The Chat page: an OpenAI-compatible model answering through the Backlot MCP endpoint,
+            // configured by the "BacklotAI" section. Without a model configured the page says so.
+            services.AddBacklotAI(configuration);
+        }
+        
         AddStudioRazorPages(services, options);
 
         return services;

@@ -84,9 +84,10 @@ public class AuthHeaderHandler : DelegatingHandler
         var refreshToken = session.GetString(BacklotSignInDefaults.RefreshTokenSessionKey);
         if (string.IsNullOrEmpty(refreshToken)) return false;
 
-        // Same API as the failed request: every Backlot scenario lives under {BaseUrl}/api/role/.
+        // Same API as the failed request: every Backlot endpoint (api/role/..., api/mcp) lives under {BaseUrl}/api/.
         var path = requestUri.AbsolutePath;
-        var apiRoot = path[..(path.IndexOf("/api/role/", StringComparison.OrdinalIgnoreCase) + 1)];
+        var apiIndex = path.IndexOf("/api/", StringComparison.OrdinalIgnoreCase);
+        var apiRoot = apiIndex < 0 ? "/" : path[..(apiIndex + 1)];
         var refreshUri = new Uri(requestUri, $"{apiRoot}api/role/refreshtoken/refresh");
 
         using var refresh = new HttpRequestMessage(HttpMethod.Post, refreshUri)

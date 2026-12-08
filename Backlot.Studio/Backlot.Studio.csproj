@@ -55,6 +55,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Backlot.Authentication.Razor\Backlot.Authentication.Razor.csproj" />
+    <ProjectReference Include="..\Backlot.Services.AI\Backlot.Services.AI.csproj" />
   </ItemGroup>
 
   <!-- wwwroot is embedded into the assembly so MapBacklotStudio can serve it from the package
