@@ -4,8 +4,9 @@ namespace Backlot.Services.AI;
 /// Configuration of the Backlot chat, bound from the <c>BacklotAI</c> configuration section.
 /// </summary>
 /// <remarks>
-/// Works with any OpenAI-compatible chat completions API: OpenAI itself (leave <see cref="Endpoint"/>
-/// empty), Azure OpenAI's v1 endpoint, Ollama, LM Studio, vLLM, OpenRouter, etc. Keep the
+/// Works with any OpenAI-compatible chat completions API: OpenAI itself
+/// (<c>https://api.openai.com/v1</c>), Azure OpenAI's v1 endpoint, Ollama, LM Studio, vLLM,
+/// OpenRouter, etc. Keep the
 /// <see cref="ApiKey"/> out of source control, e.g. in user secrets or an environment variable
 /// (<c>BacklotAI__ApiKey</c>).
 /// </remarks>
@@ -15,8 +16,9 @@ public sealed class BacklotAIOptions
     public const string SectionName = "BacklotAI";
 
     /// <summary>
-    /// Base address of the OpenAI-compatible API, e.g. <c>http://localhost:11434/v1</c> for Ollama.
-    /// Empty means the OpenAI API itself.
+    /// Base address of the OpenAI-compatible API, e.g. <c>http://localhost:11434/v1</c> for Ollama or
+    /// <c>https://api.openai.com/v1</c> for OpenAI itself. Backlot Studio only loads its chat when
+    /// this is configured.
     /// </summary>
     public string? Endpoint { get; set; }
 
