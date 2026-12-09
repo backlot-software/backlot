@@ -3,7 +3,7 @@
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <LangVersion>latest</LangVersion>
-        <VersionPrefix>0.5.1</VersionPrefix>
+        <VersionPrefix>0.6.0</VersionPrefix>
         <VersionSuffix>
         </VersionSuffix>
         <Title>Backlot.WebApp</Title>
@@ -29,6 +29,7 @@
       <ProjectReference Include="..\Backlot.Core\Backlot.Core.csproj" />
       <ProjectReference Include="..\Backlot.Defaults\Backlot.Defaults.csproj" />
       <ProjectReference Include="..\Backlot.Http\Backlot.Http.csproj" />
+      <ProjectReference Include="..\Backlot.Mcp\Backlot.Mcp.csproj" />
       <ProjectReference Include="..\Backlot.Studio\Backlot.Studio.csproj" />
     </ItemGroup>
 

@@ -1,0 +1,19 @@
+@model Backlot.Studio.Areas.Studio.Pages.Chat.IndexModel.ChatStreamModel
+@* Turbo Stream answer to the chat form: append the new messages and reset the form. *@
+@if (Model.Entries.Count > 0)
+{
+    <turbo-stream action="remove" target="chat-empty"></turbo-stream>
+    <turbo-stream action="append" target="chat-messages">
+        <template>
+            @foreach (var entry in Model.Entries)
+            {
+                <partial name="_ChatMessage" model="entry" />
+            }
+        </template>
+    </turbo-stream>
+}
+<turbo-stream action="replace" target="chat-form">
+    <template>
+        <partial name="_ChatForm" />
+    </template>
+</turbo-stream>

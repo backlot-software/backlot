@@ -11,6 +11,7 @@ using Backlot.Authentication.Razor;
 using Backlot.Studio;
 using Backlot.Http;
 using Backlot.Http.Media;
+using Backlot.Mcp;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -62,6 +63,10 @@ public static class ApplicationBuilding
             configureSignIn?.Invoke(signIn); // the caller always gets the last word
         });
 
+        // The MCP endpoint (read-only data tools for the Studio chat and other MCP clients), configured
+        // through the "BacklotMcp" section of the configuration.
+        builder.Services.AddBacklotMcp(builder.Configuration);
+
         // for documentation purposes; Backlot relies on NewtonsoftJson telling .netcore to use this for serialization needs to be done with: builder.Services.AddControllers().AddNewtonsoftJson();
         // However we use; Note: Minimal APIs, and have return ContentResult with manually serialized JSON.
 
@@ -82,6 +87,10 @@ public static class ApplicationBuilding
         // that was never upgraded. MapRazorPages only registers an endpoint data source, so the Studio
         // pages themselves still run at the terminal endpoint middleware.
         app.MapBacklotStudio();
+
+        // MCP Streamable HTTP endpoint (default api/mcp). Runs behind the same Backlot middleware as
+        // api/role, so the Authorization header and each scenario's access list apply to every tool.
+        app.MapBacklotMcp();
 
         // Generic minimal API for application status and versioning. 
         app.MapGet("api/status", async (HttpContext ctx,

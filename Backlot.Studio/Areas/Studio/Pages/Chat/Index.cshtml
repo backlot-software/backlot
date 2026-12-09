@@ -1,0 +1,54 @@
+@page "/chat"
+@model Backlot.Studio.Areas.Studio.Pages.Chat.IndexModel
+@{
+    ViewData["Title"] = "Chat";
+}
+
+<!-- Header -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-secondary-900 mb-2">Chat</h1>
+        <p class="text-sm text-secondary-500">Ask questions about the data in this application. Answers only use data you have access to, and the chat cannot change anything.</p>
+    </div>
+    @if (Model.Messages.Count > 0)
+    {
+        <form method="post" asp-page-handler="Clear" class="mt-4 md:mt-0">
+            <button type="submit" class="btn btn-outline">
+                <i class="bi bi-trash"></i>
+                <span>New conversation</span>
+            </button>
+        </form>
+    }
+</div>
+
+@if (!Model.IsConfigured)
+{
+    <div class="alert alert-warning mb-6" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>
+            The chat is not configured. Set <code>BacklotAI:Model</code> and <code>BacklotAI:ApiKey</code>
+            (or <code>BacklotAI:Endpoint</code> for a local OpenAI-compatible model) in the host's configuration.
+        </span>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <div id="chat-messages" class="space-y-4 mb-6" aria-live="polite">
+                @if (Model.Messages.Count == 0)
+                {
+                    <div id="chat-empty" class="text-sm text-secondary-500">
+                        Try for example: <em>"Which role types are there?"</em>, <em>"How many persisted roles were changed this month?"</em> or <em>"What does the Find scenario do?"</em>
+                    </div>
+                }
+                @foreach (var entry in Model.Messages)
+                {
+                    <partial name="_ChatMessage" model="entry" />
+                }
+            </div>
+
+            <partial name="_ChatForm" />
+        </div>
+    </div>
+}

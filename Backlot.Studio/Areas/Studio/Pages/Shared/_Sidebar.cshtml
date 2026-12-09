@@ -1,3 +1,6 @@
+@inject Microsoft.Extensions.DependencyInjection.IServiceProviderIsService Services
+@* The Chat link only shows when AddBacklotStudio registered the chat, i.e. BacklotAI:Endpoint is configured. *@
+@{ var includeAI = Services.IsService(typeof(Backlot.Services.AI.IBacklotChat)); }
 <nav class="flex flex-col h-full bg-white">
     <!-- Logo/Brand section -->
     <div class="p-4">
@@ -42,6 +45,17 @@
                         <span>Roles</span>
                     </a>
                 </li>
+                @if (includeAI)
+                {
+                    <li>
+                        <a asp-area="Studio" asp-page="/Chat/Index"
+                           class="flex items-center gap-3 px-3 py-2 rounded-lg sidebar-label text-secondary-600 hover:bg-secondary-100 hover:text-secondary-900"
+                           data-turbo-action="advance">
+                            <i class="bi bi-chat-dots text-lg text-secondary-400"></i>
+                            <span>Chat</span>
+                        </a>
+                    </li>
+                }
             </ul>
         </div>
 

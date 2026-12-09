@@ -1,0 +1,18 @@
+@* The question form. Replaced by every Turbo Stream answer, which resets it. While a question is
+   being answered Turbo sets aria-busy on the form, which shows the "thinking" line. *@
+<form id="chat-form" method="post" asp-page="/Chat/Index" asp-area="Studio" asp-page-handler="Ask" class="group">
+    <div class="hidden group-aria-[busy=true]:flex items-center gap-2 text-sm text-secondary-500 mb-3">
+        <i class="bi bi-hourglass-split"></i>
+        <span>Looking that up…</span>
+    </div>
+    <div class="flex flex-col md:flex-row gap-3">
+        <label for="chat-question" class="sr-only">Question</label>
+        <input id="chat-question" name="Question" type="text" class="form-input flex-1"
+               placeholder="Ask a question about your data" maxlength="2000"
+               autocomplete="off" required autofocus />
+        <button type="submit" class="btn btn-primary" data-turbo-submits-with="Thinking…">
+            <i class="bi bi-send"></i>
+            <span>Ask</span>
+        </button>
+    </div>
+</form>
