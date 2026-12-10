@@ -463,7 +463,7 @@ public class ToJson
 
     #region Fixture Specific Custom Directors
 
-    public class ToJsonAliasDirector(
+    private class ToJsonAliasDirector(
         IFileSystem fileSystem,
         IConfigurationManager configuration,
         ContainerBuilder builder)
