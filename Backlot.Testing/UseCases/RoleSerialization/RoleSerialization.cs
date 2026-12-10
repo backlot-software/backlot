@@ -4,10 +4,10 @@ using Backlot.Core.Abstraction.Actors;
 using Backlot.Core.Json;
 using Backlot.Core.Json.Serialization.Newtonsoft;
 using Backlot.Core.Security;
+using Backlot.Core.Services;
+using Backlot.Defaults.Instructing;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
-using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.Shared.TestModels;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 // ReSharper disable SuspiciousTypeConversion.Global
@@ -40,7 +40,7 @@ public class RoleSerialization
     {
         Initialize.BuildApp(builder =>
             builder.ConfigureBacklot(
-                (config, b) => new AliasDirector(
+                (config, b) => new RoleSerializationAliasDirector(
                     new FakeStorage(), config, b)));
     }
     
@@ -48,7 +48,7 @@ public class RoleSerialization
     {
         Initialize.BuildApp(builder =>
             builder.ConfigureBacklot(
-                (config, b) => new AliasDirector(
+                (config, b) => new RoleSerializationAliasDirectorWithIPermission(
                     new FakeStorage(), config, b),
                 configureContainer: b =>
                 {
@@ -78,9 +78,9 @@ public class RoleSerialization
         };
         
         // Act
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IRoleSerializationFormulaWithOperationAlias>();
         var jsn = role.ToJson(Strategy.SerializeForPersistance);
-        var role2 = jsn.Presents<IFormula>();
+        var role2 = jsn.Presents<IRoleSerializationFormulaWithOperationAlias>();
         
         //Assert
         Assert.Multiple(() =>
@@ -108,9 +108,9 @@ public class RoleSerialization
         };
         
         // Act
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IRoleSerializationFormulaWithOperationAlias>();
         var jsn = role.ToJson(Strategy.SerializeForInteraction);
-        var role2 = jsn.Presents<IFormula>();
+        var role2 = jsn.Presents<IRoleSerializationFormulaWithOperationAlias>();
 
         // Assert
         Assert.Multiple(() =>
@@ -132,7 +132,7 @@ public class RoleSerialization
         var origin = "{\"Name\":\"Test Order\", \"Number1\":1,\"Number2\":2,\"Operation\": \"sum\"}";
         
         // Act
-        var formula = origin.Presents<IFormula>();
+        var formula = origin.Presents<IRoleSerializationFormulaWithInheritedSkills>();
         var formulaJsn = formula.ToJson (Strategy.SerializeForPersistance);
         
         var order = formulaJsn.Presents<IPersistedOrder>();
@@ -145,8 +145,8 @@ public class RoleSerialization
         {
             // this does check if all skills are part of the serialization. It does not matter in which order,
             // however this test can fail when the order is different, is allowed to optimize that.
-            Assert.That(formulaJsn, Does.Contain("\"__Skills\":[\"NumberBase\",\"Role\",\"Persist\",\"Permission\",\"Uid\",\"Formula\"]"));
-            Assert.That(orderJson, Does.Contain("\"__Skills\":[\"Persist\",\"Permission\",\"Role\",\"Uid\",\"PersistedOrder\",\"NumberBase\",\"Formula\"]"));
+            Assert.That(formulaJsn, Does.Contain("\"__Skills\":[\"RoleSerializationNumberBase\",\"Role\",\"Persist\",\"Permission\",\"Uid\",\"RoleSerializationFormulaWithInheritedSkills\"]"));
+            Assert.That(orderJson, Does.Contain("\"__Skills\":[\"Persist\",\"Permission\",\"Role\",\"Uid\",\"PersistedOrder\",\"RoleSerializationNumberBase\",\"RoleSerializationFormulaWithInheritedSkills\"]"));
         });
     }
     
@@ -162,8 +162,8 @@ public class RoleSerialization
         // var for this json {"Number1":1,"Number2":2,"Operation":"sum"}
         var webJson = "{\"Number1\":1,\"Number2\":2,\"Operation\":null}";
         var dbJson = "{\"Number1\":1,\"Number2\":2,\"Operation\":\"sum\",\"extra\":\"extras\"}";
-        var web = webJson.Presents<IFormula>();
-        var db = dbJson.Presents<IFormula>();
+        var web = webJson.Presents<IRoleSerializationFormula>();
+        var db = dbJson.Presents<IRoleSerializationFormula>();
         
         // Act
         ((IProxiedRole)web).Interceptor.CombineActor(db as IProxiedRole);
@@ -180,8 +180,63 @@ public class RoleSerialization
         });
     }
 
+    #region Fixture Specific Custom Director
+
+    private class RoleSerializationAliasDirector(
+        IFileSystem fileSystem,
+        IConfigurationManager configuration,
+        ContainerBuilder builder)
+        : FakeDefaultDirector(fileSystem, configuration, builder)
+    {
+        public override void Incept()
+        {
+            AssignInstructorFor<IRoleSerializationFormulaWithOperationAlias>(Instructors.AliasInitializer);
+        }
+    }
+    
+    private class RoleSerializationAliasDirectorWithIPermission(
+        IFileSystem fileSystem,
+        IConfigurationManager configuration,
+        ContainerBuilder builder)
+        : FakeDefaultDirector(fileSystem, configuration, builder)
+    {
+        public override void Incept()
+        {
+            AssignInstructorFor<IRoleSerializationFormulaWithOperationAlias>(Instructors.AliasInitializer);
+            AssignInstructorFor<IPermission>(PermissionInitialization.AllAccessInitialization);
+        }
+    }
+
+    #endregion
+
     #region Test Models
     
+    public interface IRoleSerializationFormula : IPersist
+    {
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+        public string? Operation { get; set; }
+    }
+
+    public interface IRoleSerializationNumberBase : IRole
+    {
+        int? Number1 { get; set; }
+        int? Number2 { get; set; }
+    }
+
+    public interface IRoleSerializationFormulaWithInheritedSkills : IRoleSerializationNumberBase, IPersist
+    {
+        string? Operation { get; set; }
+    }
+
+    public interface IRoleSerializationFormulaWithOperationAlias : IPersist
+    {
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+        [Alias(["Op"])] // case sensitive!
+        string? Operation { get; set; }
+    }
+
     public class FormulaAlias
     {
         public string Op { get; set; } = null!;

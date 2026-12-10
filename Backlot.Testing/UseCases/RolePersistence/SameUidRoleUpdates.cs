@@ -9,10 +9,12 @@ using Backlot.Core.Services;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
 using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.Shared.Scenarios;
-using Backlot.Testing.Shared.TestModels;
+using Backlot.Testing.UseCases.RolePersistence.Roles;
+using Backlot.Testing.UseCases.RolePersistence.Scenarios;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using FormulaSelf = Backlot.Testing.UseCases.RolePersistence.Roles.FormulaSelf;
+
 // ReSharper disable SuspiciousTypeConversion.Global : For unit testing we do not need to check this
 #pragma warning disable CS8629 number should have a value for the test, therefor a safety check is not needed during testing.
 
@@ -78,12 +80,12 @@ public class SameUidRoleUpdates
             Operation = "sum"
         };
 
-        var proxied = external.Presents<IFormula>();
-        var presented = self.Presents<IFormula>();
+        var proxied = external.Presents<IRolePersistenceFormula>();
+        var presented = self.Presents<IRolePersistenceFormula>();
         
         // Act & Assert
-        await Dummy.Play(proxied);
-        var exception = await Assert.ThrowsAsync<ArgumentException>(() => Dummy.Play(presented));
+        await PersistRoleDummy.Play(proxied);
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() => PersistRoleDummy.Play(presented));
         
         Assert.That(exception?.Message, Does.Contain("You are using a mix of origin types."));
     }
@@ -111,15 +113,15 @@ public class SameUidRoleUpdates
             Number1 = 10
         });
 
-        var proxied = initial.Presents<IFormula>();
-        var proxiedHalf = updated.Presents<IFormula>();
+        var proxied = initial.Presents<IRolePersistenceFormula>();
+        var proxiedHalf = updated.Presents<IRolePersistenceFormula>();
         
         var repo = ServiceLocator.Get<IPersistedRoleRepository>();
         
         // Act
-        await Dummy.Play(proxied);
-        await Dummy.Play(proxiedHalf);
-        repo.TryGet<IFormula>(uid, out var persisted);
+        await PersistRoleDummy.Play(proxied);
+        await PersistRoleDummy.Play(proxiedHalf);
+        repo.TryGet<IRolePersistenceFormula>(uid, out var persisted);
 
         // Assert
         Assert.Multiple(() =>
@@ -153,15 +155,15 @@ public class SameUidRoleUpdates
             Number1 = 12
         };
 
-        var proxied = external.Presents<IFormula>();
-        var presented = updated.Presents<IFormula>();
+        var proxied = external.Presents<IRolePersistenceFormula>();
+        var presented = updated.Presents<IRolePersistenceFormula>();
         
         var repo = ServiceLocator.Get<IPersistedRoleRepository>();
         
         // Act
-        await Dummy.Play(proxied);
-        await Dummy.Play(presented);
-        repo.TryGet<IFormula>(uid, out var persisted);
+        await PersistRoleDummy.Play(proxied);
+        await PersistRoleDummy.Play(presented);
+        repo.TryGet<IRolePersistenceFormula>(uid, out var persisted);
         
         // Assert
         Assert.Multiple(() =>
@@ -197,15 +199,15 @@ public class SameUidRoleUpdates
             Operation = "sum"
         };
 
-        var proxiedInitial = initial.Presents<IFormula>();
-        var updatedInitial = updated.Presents<IFormula>();
+        var proxiedInitial = initial.Presents<IRolePersistenceFormula>();
+        var updatedInitial = updated.Presents<IRolePersistenceFormula>();
         
         var repo = ServiceLocator.Get<IPersistedRoleRepository>();
 
         // Act
-        await Dummy.Play(proxiedInitial);
-        await Dummy.Play(updatedInitial);
-        repo.TryGet<IFormula>(uid, out var persisted);
+        await PersistRoleDummy.Play(proxiedInitial);
+        await PersistRoleDummy.Play(updatedInitial);
+        repo.TryGet<IRolePersistenceFormula>(uid, out var persisted);
         
         // Assert
         Assert.Multiple(() =>
@@ -241,14 +243,14 @@ public class SameUidRoleUpdates
             Operation = "sum"
         };
         
-        var proxied = self.Presents<IFormula>();
-        var proxiedHalf = self2.Presents<IFormula>();
+        var proxied = self.Presents<IRolePersistenceFormula>();
+        var proxiedHalf = self2.Presents<IRolePersistenceFormula>();
         
         var repo = ServiceLocator.Get<IPersistedRoleRepository>();
         
         // Act
-        await Dummy.Play(proxied);
-        await Dummy.Play(proxiedHalf);
+        await PersistRoleDummy.Play(proxied);
+        await PersistRoleDummy.Play(proxiedHalf);
         repo.TryGet<FormulaSelf>(uid, out var persisted);
         
         // Assert
@@ -261,7 +263,7 @@ public class SameUidRoleUpdates
     }
 
     #region Test Models
-
+    
     public class Formula
     {
         public string Operation { get; set; } = null!;

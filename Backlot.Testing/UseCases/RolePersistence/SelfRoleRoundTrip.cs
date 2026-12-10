@@ -8,8 +8,8 @@ using Backlot.Core.Services;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
 using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.Shared.Scenarios;
-using Backlot.Testing.Shared.TestModels;
+using Backlot.Testing.UseCases.RolePersistence.Roles;
+using Backlot.Testing.UseCases.RolePersistence.Scenarios;
 using NUnit.Framework;
 // ReSharper disable SuspiciousTypeConversion.Global
 
@@ -68,9 +68,9 @@ public class SelfRoleRoundTrip
         var repo = ServiceLocator.Get<IPersistedRoleRepository>();
         
         // Act
-        var presented = self.Presents<IFormula>();
-        await Dummy.Play(presented);
-        repo.TryGet<IFormula>(self.Uid, out var dbEntity);
+        var presented = self.Presents<IRolePersistenceFormula>();
+        await PersistRoleDummy.Play(presented);
+        repo.TryGet<IRolePersistenceFormula>(self.Uid, out var dbEntity);
         
         // Assert
         Assert.Multiple(() =>

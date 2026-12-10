@@ -8,8 +8,8 @@ using Backlot.Core.Services;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
 using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.Shared.Scenarios;
-using Backlot.Testing.Shared.TestModels;
+using Backlot.Testing.UseCases.RolePersistence.Roles;
+using Backlot.Testing.UseCases.RolePersistence.Scenarios;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 // ReSharper disable SuspiciousTypeConversion.Global
@@ -67,9 +67,9 @@ public class AnonymousActorRoundTrip
         var repo = ServiceLocator.Get<IPersistedRoleRepository>();
 
         // Act
-        var role = initial.Presents<IFormula>();
-        await Dummy.Play(role);
-        repo.TryGet<IFormula>(initial.Uid, out var persisted);
+        var role = initial.Presents<IAnonymousActorFormula>();
+        await PersistAnonymousActorDummy.Play(role);
+        repo.TryGet<IAnonymousActorFormula>(initial.Uid, out var persisted);
 
         // Assert
         Assert.Multiple(() =>
