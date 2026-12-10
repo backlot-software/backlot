@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Backlot.Core;
 using Backlot.Core.Abstraction.Actors;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Shared.TestModels;
@@ -43,8 +44,8 @@ public class CombineActor
         });
         
         // Both can be presented as
-        var newRole = newObject.Presents<IFormula>();
-        var savedRole = savedObject.Presents<IFormula>();
+        var newRole = newObject.Presents<ICombineActorFormula>();
+        var savedRole = savedObject.Presents<ICombineActorFormula>();
 
         // Act
         (newRole as IProxiedRole)?.Interceptor.CombineActor(savedRole as IProxiedRole);
@@ -82,8 +83,8 @@ public class CombineActor
         };
         
         // Both can be presented as
-        var newRole = newObject.Presents<IFormula>();
-        var savedRole = savedObject.Presents<IFormula>();
+        var newRole = newObject.Presents<ICombineActorFormula>();
+        var savedRole = savedObject.Presents<ICombineActorFormula>();
         
         // Act
         (newRole as IProxiedRole)?.Interceptor.CombineActor(savedRole as IProxiedRole);
@@ -98,4 +99,14 @@ public class CombineActor
             Assert.That(((newRole as IProxiedRole)?.Actor as JContainer), Does.ContainKey("CustomField"));
         });
     }
+
+    #region Test Models
+
+    public interface ICombineActorFormula : IRole
+    {
+        int? Number1 { get; set; }
+        int? Number2 { get; set; }
+    }
+
+    #endregion
 }

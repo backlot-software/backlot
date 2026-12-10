@@ -6,7 +6,6 @@ namespace Backlot.Testing.UseCases.ComplexActor.Roles;
 
     public interface ICustomerRegistration : IPersist
     {
-    
         /// <summary>
         /// Typed enumerable of objects implementing a _self role
         /// </summary>
@@ -87,47 +86,6 @@ namespace Backlot.Testing.UseCases.ComplexActor.Roles;
             get => PrimaryContact; 
             set => PrimaryContact = (PersonSelf) value;
         }
-    
-        public DateTimeOffset? LastModified { get; set; }
-    }
-    
-    /// <summary>
-    /// Does use the jsoninterceptor, just like anonymous objects do.
-    /// </summary>
-    public class CustomerRegistrationNoRole
-    {
-        public string Uid { get; set; }
-    
-        /// <summary>
-        /// Typed objects implementing a _self role
-        /// </summary>
-        public IEnumerable<PersonSelf> OtherContacts { get; set; }
-    
-        /// <summary>
-        /// Enums with string in jsn test we represent these as string
-        /// </summary>
-        public ProductType RequestProductType { get; set; }
-    
-        /// <summary>
-        /// Enums with int, in jsn test we represent these as an int.
-        /// </summary>
-        public FollowUp RequestFollowUp { get; set; }
-    
-        public string Name { get; set; }
-    
-        public DateTime? DateOfBirth { get; set; }
-    
-        /// <summary>
-        /// None role, with interface
-        /// </summary>
-        public Address? ShippingAddress { get; set; }
-    
-        /// <summary>
-        /// _self role as property
-        /// </summary>
-        public PersonSelf Me { get; set; }
-    
-        public PersonSelf PrimaryContact { get; set; }
     
         public DateTimeOffset? LastModified { get; set; }
     }

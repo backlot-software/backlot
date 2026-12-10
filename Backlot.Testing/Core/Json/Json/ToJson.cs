@@ -4,6 +4,8 @@ using Backlot.Core.Abstraction.Actors;
 using Backlot.Core.Json;
 using Backlot.Core.Json.Serialization.Newtonsoft;
 using Backlot.Core.Security;
+using Backlot.Core.Services;
+using Backlot.Defaults.Instructing;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
 using Backlot.Testing.Shared.Directors;
@@ -52,7 +54,7 @@ public class ToJson
     {
         Initialize.BuildApp(builder =>
             builder.ConfigureBacklot(
-                (config, b) => new AliasDirector(
+                (config, b) => new ToJsonAliasDirector(
                     new FakeStorage(), config, b)));
     }
     
@@ -60,7 +62,7 @@ public class ToJson
     {
         Initialize.BuildApp(builder =>
             builder.ConfigureBacklot(
-                (config, b) => new AliasDirector(
+                (config, b) => new ToJsonAliasDirector(
                     new FakeStorage(), config, b),
                 configureContainer: b =>
                 {
@@ -89,7 +91,7 @@ public class ToJson
             Operation = "sum",
         });
         
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IToJsonFormulaWithCalculatedField>();
         role.Number3 = 4;
 
         // Act
@@ -114,7 +116,7 @@ public class ToJson
             Number2 = 9,
             Operation = "sum",
         });
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IToJsonFormulaWithCalculatedField>();
         role.Number3 = 4;
 
         // Act
@@ -142,7 +144,7 @@ public class ToJson
             Operation = "sum",
         };
         
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IToJsonFormulaWithCalculatedField>();
         // update calculated field
         role.Number3 = 7;
 
@@ -171,7 +173,7 @@ public class ToJson
             Operation = "sum",
         };
         
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IToJsonFormulaWithCalculatedField>();
 
         // Act
         var jsn = Backlot.Core.Json.Json.ToJson(role, Strategy.SerializeForInteraction);
@@ -223,7 +225,7 @@ public class ToJson
         
         // var for this json {"Number1":1,"Number2":2,"Operation":"sum"}
         var origin = "{\"Number1\":1,\"Number2\":2,\"Operation\":null}";
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IToJsonFormulaWithNullableOperation>();
         
         // update Null value
         role.Operation = "sum";
@@ -251,7 +253,7 @@ public class ToJson
             Operation = "sum",
             extra = "extras"
         });
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IToJsonFormulaWithNullableOperation>();
         
         // update value to null
         role.Operation = null;
@@ -286,7 +288,7 @@ public class ToJson
             Op = "sum",
         });
         
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IToJsonFormulaWithOperationAlias>();
         role.Operation = "new";
         
         // Act
@@ -317,7 +319,7 @@ public class ToJson
             Operation = "sum",
         });
         
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IToJsonFormulaWithOperationAlias>();
         role.Operation = "new";
         
         // Act
@@ -347,7 +349,7 @@ public class ToJson
             Op = "sum", // the actor name
         };
         
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IToJsonFormulaWithOperationAlias>();
         role.Operation = "new";
         
         // Act
@@ -378,7 +380,7 @@ public class ToJson
             Operation = "sum",
         };
         
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IToJsonFormulaWithOperationAlias>();
         role.Operation = "new";
         
         // Act
@@ -410,7 +412,7 @@ public class ToJson
             Operation = "sum",
         });
         
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IToJsonFormulaWithUidAlias>();
         
         // Act
         var jsn = Backlot.Core.Json.Json.ToJson(role, Strategy.SerializeForInteraction);
@@ -426,6 +428,7 @@ public class ToJson
     
     /// <summary>
     /// Verifies persistence serialization keeps both UID fields when the actor provides the original and aliased properties.
+    /// And uses original Uid property value as the default
     /// </summary>
     [Test]
     public void ToJson_WithJSONActorHavingTheOriginalPropertyAndAnAliasPropertyAndSerializeForPersistenceStrategy_RoleIsUsingTheOriginalAsDefault()
@@ -443,7 +446,7 @@ public class ToJson
             Operation = "sum",
         });
         
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IToJsonFormulaWithUidAlias>();
         
         // Act
         var jsn = Backlot.Core.Json.Json.ToJson(role, Strategy.SerializeForPersistance);
@@ -457,6 +460,24 @@ public class ToJson
             Assert.That(jsnParsed["Uid"], Is.Not.Null);
         });
     }
+
+    #region Fixture Specific Custom Directors
+
+    public class ToJsonAliasDirector(
+        IFileSystem fileSystem,
+        IConfigurationManager configuration,
+        ContainerBuilder builder)
+        : FakeDefaultDirector(fileSystem, configuration, builder)
+    {
+        public override void Incept()
+        {
+            AssignInstructorFor<IToJsonFormulaWithOperationAlias>(Instructors.AliasInitializer);
+            AssignInstructorFor<IToJsonFormulaWithUidAlias>(Instructors.AliasInitializer);
+            AssignInstructorFor<IPermission>(PermissionInitialization.AllAccessInitialization); 
+        }
+    }
+
+    #endregion
 
     #region Test Models
 
@@ -480,6 +501,27 @@ public class ToJson
         public string Op { get; set; } = null!;
         public int? Number1 { get; set; }
         public int? Number2 { get; set; }
+    }
+
+    public interface IToJsonFormulaWithCalculatedField : IPersist
+    {
+        [Calculated] int? Number3 { get; set; }
+    }
+    
+    public interface IToJsonFormulaWithOperationAlias : IPersist
+    {
+        [Alias(["Op"])]
+        string? Operation { get; set; }
+    }
+
+    [FieldInfoAlias(nameof(Uid), ["Id"])]
+    public interface IToJsonFormulaWithUidAlias : IPersist
+    {
+    }
+
+    public interface IToJsonFormulaWithNullableOperation : IPersist
+    {
+        string? Operation { get; set; }
     }
 
     public interface IToJsonMoney : IRole

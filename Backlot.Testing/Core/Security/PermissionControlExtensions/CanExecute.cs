@@ -1,4 +1,5 @@
-﻿using Backlot.Core.Abstraction.Actors;
+﻿using Backlot.Core;
+using Backlot.Core.Abstraction.Actors;
 using Backlot.Core.Security;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
@@ -30,7 +31,7 @@ public class CanExecute
     public void CanExecute_CurrentUserWithAdminReadWritePermission_CurrentUserCanNotExecute()
     {
         // Arrange
-        var typed = Acting.New<IFormula>();
+        var typed = Acting.New<ICanExecuteFormula>();
         typed.Number1 = 7;
         typed.Number2 = 9;
         typed.Operation = "sum";
@@ -48,4 +49,15 @@ public class CanExecute
         // Assert
         Assert.That(result,  Is.False);
     }
+
+    #region Test Models
+
+    public interface ICanExecuteFormula : IPermission
+    {
+        int Number1 { get; set; }
+        int Number2 { get; set; }
+        string Operation { get; set; }
+    }
+
+    #endregion
 }

@@ -69,7 +69,7 @@ public class Persist
             Number2 = 9,
             Operation = "sum"
         });
-        var fromJObject = jObject.Presents<IFormula>();
+        var fromJObject = jObject.Presents<IPersistPermissionRole>();
         fromJObject.ManagePermission(p => p.SetMask(PermissionLevel.None));
 
         var repo = new PersistedRoleRepositoryStub();
@@ -97,7 +97,7 @@ public class Persist
             Number2 = 9,
             Operation = "sum"
         });
-        var fromJObject = jObject.Presents<IFormula>();
+        var fromJObject = jObject.Presents<IPersistPermissionRole>();
         fromJObject.ManagePermission(p => 
             p.SetMask(PermissionLevel.ReadWriteExecute)
                 .SetGroup("Admin", PermissionLevel.None));
@@ -127,7 +127,7 @@ public class Persist
             Number2 = 9,
             Operation = "sum"
         });
-        var fromJObject = jObject.Presents<IFormula>();
+        var fromJObject = jObject.Presents<IPersistPermissionRole>();
         fromJObject.ManagePermission(p => 
             p.SetMask(PermissionLevel.ReadWriteExecute)
                 .SetGroup("Admin", PermissionLevel.None)
@@ -160,7 +160,7 @@ public class Persist
             Number2 = 9,
             Operation = "sum"
         });
-        var fromStored = stored.Presents<IFormula>();
+        var fromStored = stored.Presents<IPersistableFormula>();
 
         var update = JObject.FromObject(new
         {
@@ -168,7 +168,7 @@ public class Persist
             Number1 = 80,
             Operation = "squared"
         });
-        var fromUpdate = update.Presents<IFormula>();
+        var fromUpdate = update.Presents<IPersistableFormula>();
 
         var repo = new PersistedRoleRepositoryStub()
         {
@@ -217,7 +217,7 @@ public class Persist
             Number2 = 9,
             Operation = "sum"
         });
-        var fromStored = stored.Presents<IFormula>();
+        var fromStored = stored.Presents<IPersistPermissionRole>();
         // set different mask level:
         fromStored.ManagePermission(p => p.SetMask(PermissionLevel.ReadExecute));
 
@@ -228,7 +228,7 @@ public class Persist
             Number2 = 10,
             Operation = "squared"
         });
-        var fromUpdate = update.Presents<IFormula>();
+        var fromUpdate = update.Presents<IPersistPermissionRole>();
 
         var repo = new PersistedRoleRepositoryStub()
         {
@@ -260,7 +260,7 @@ public class Persist
             Number2 = 9,
             Operation = "sum"
         });
-        var fromNewObject = newObject.Presents<IFormula>();
+        var fromNewObject = newObject.Presents<IPersistableFormula>();
 
         var repo = new PersistedRoleRepositoryStub()
         {
@@ -296,7 +296,7 @@ public class Persist
             Operation = "sum",
             __Permission = Permission.Create(PermissionLevel.ReadWriteExecute).ToString(),
         });
-        var fromJObject = jObject.Presents<IFormula>();
+        var fromJObject = jObject.Presents<IPersistableFormula>();
 
         var repo = new PersistedRoleRepositoryStub()
         {
@@ -315,4 +315,19 @@ public class Persist
             Assert.That(repo.StoreCallCount,  Is.EqualTo(0));
         });
     }
+
+    #region Test Models
+    
+    public interface IPersistPermissionRole : IPersist
+    {
+    }
+
+    public interface IPersistableFormula : IPersist
+    {
+        int? Number1 { get; set; }
+        int? Number2 { get; set; }
+        string? Operation { get; set; }
+    }
+
+    #endregion
 }
