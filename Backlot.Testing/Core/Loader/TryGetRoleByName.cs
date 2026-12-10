@@ -1,6 +1,5 @@
 ﻿using System;
 using Backlot.Core;
-using Backlot.Testing.Shared.TestModels;
 using NUnit.Framework;
 
 namespace Backlot.Testing.Core.Loader;
