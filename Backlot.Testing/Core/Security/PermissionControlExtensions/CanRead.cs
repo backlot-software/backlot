@@ -4,7 +4,6 @@ using Backlot.Core.Security;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
 using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.Shared.TestModels;
 using NUnit.Framework;
 
 namespace Backlot.Testing.Core.Security.PermissionControlExtensions;

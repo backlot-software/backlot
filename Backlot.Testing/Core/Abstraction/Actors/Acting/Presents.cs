@@ -8,11 +8,9 @@ using Backlot.Core.Json;
 using Backlot.Core.Security;
 using Backlot.Core.Services;
 using Backlot.Defaults.Instructing;
-using Backlot.Testing.Core.Json.Json;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
 using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.Shared.TestModels;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 // ReSharper disable SuspiciousTypeConversion.Global
