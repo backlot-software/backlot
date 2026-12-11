@@ -11,7 +11,6 @@ using Backlot.Defaults.Instructing;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
 using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.Shared.TestModels;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 // ReSharper disable SuspiciousTypeConversion.Global
@@ -63,7 +62,7 @@ public class Presents
     {
         Initialize.BuildApp(builder =>
             builder.ConfigureBacklot(
-                (config, b) => new AliasDirector(
+                (config, b) => new PresentsAliasDirector(
                     new FakeStorage(), config, b)));
     }
 
@@ -88,7 +87,7 @@ public class Presents
         });
 
         // Act
-        var role = actor.Presents<IFormula>();
+        var role = actor.Presents<IPresentsFormulaWithUidExpression>();
         
         // Assert
         Assert.That(role.Uid, Is.EqualTo("12_sumexample!"));
@@ -106,7 +105,7 @@ public class Presents
         // Arrange
         DefaultSetup();
         
-        var initial = new Formula()
+        var initial = new FormulaWithUid()
         {
             Uid = "023d02600ded",
             Number1 = 7,
@@ -115,7 +114,7 @@ public class Presents
         };
 
         // Act
-        var formula = initial.Presents<IFormula>();
+        var formula = initial.Presents<IPresentsFormula>();
         var persisted = initial.Presents<IPersist>();
 
         // Assert
@@ -198,7 +197,7 @@ public class Presents
         };
 
         // Act
-        var formula = initial.Presents<IFormula>();
+        var formula = initial.Presents<IPresentsFormula>();
 
         // Assert
         Assert.Multiple(() =>
@@ -283,7 +282,7 @@ public class Presents
         };
         
         // Act
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IPresentsFormulaWithOperationAlias>();
 
         // Assert
         Assert.That(role.Operation, Is.EqualTo("sum"));
@@ -305,7 +304,7 @@ public class Presents
         };
 
         // Act
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IPresentsFormulaWithOperationAlias>();
 
         // Assert
         Assert.That(role.Operation, Is.EqualTo("sum"));
@@ -325,7 +324,7 @@ public class Presents
         origin.Operatie = "sum";
         
         // Act
-        var role = Backlot.Core.Abstraction.Actors.Acting.Presents<IFormula>(origin);
+        var role = Backlot.Core.Abstraction.Actors.Acting.Presents<IPresentsFormulaWithOperationAlias>(origin);
 
         // Assert
         Assert.That(role.Operation, Is.EqualTo("sum"));
@@ -358,7 +357,7 @@ public class Presents
         });
         
         // Act
-        var role = origin.Presents<IFormulaGroup>();
+        var role = origin.Presents<IPresentsFormulaGroup>();
 
         // Assert
         Assert.That(role.Formulas.First().Operation, Is.EqualTo("sum")); // "Op" alias is used for "Operation" value.
@@ -383,7 +382,7 @@ public class Presents
         };
         
         // Act
-        var role = typed.Presents<IFormula>();
+        var role = typed.Presents<IPresentsPermissionRole>();
 
         // Assert
         Assert.Multiple(() =>
@@ -413,7 +412,7 @@ public class Presents
         };
         
         // Act
-        var role = anonymousObject.Presents<IFormula>();
+        var role = anonymousObject.Presents<IPresentsPermissionRole>();
         var per = (role as IJProxy)?.JActor[nameof(IPermission.__Permission)];
 
         // Assert
@@ -451,14 +450,43 @@ public class Presents
         }
     }
     
+    private class PresentsAliasDirector(
+        IFileSystem fileSystem,
+        IConfigurationManager configuration,
+        ContainerBuilder builder)
+        : FakeDefaultDirector(fileSystem, configuration, builder)
+    {
+        public override void Incept()
+        {
+            AssignExpressionEngineFor<string, MustachExpressionEngine>();
+            AssignInstructorFor<IPresentsFormulaWithOperationAlias>(Instructors.AliasInitializer);
+            AssignInstructorFor<IPresentsFormulaWithUidExpression>(Instructors.AliasInitializer);
+            AssignInstructorFor<IPermission>(PermissionInitialization.AllAccessInitialization); 
+        }
+    }
+    
     #endregion
 
     #region Test Models
+    
+    public class FormulaWithUid
+    {
+        public string Operation { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+        public string Uid { get; set; } = null!;
+    }
+    
+    public class Formula
+    {
+        public string Operation { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+    }
 
     public interface ICard : IPersist
     {
-        string CardCode { get; set; }
-        string CustomerName { get; set; }
+        string? CardCode { get; set; }
     }
 
     /// <summary>
@@ -490,16 +518,38 @@ public class Presents
     
     public class FormulaPermission
     {
-        public string HelloWorld => "HelloWorld";
         public string Operation { get; set; } = null!;
         public int? Number1 { get; set; }
         public int? Number2 { get; set; }
 
-        public string Name => "Example which can presents it self as an IFormula Role";
-
         public string Uid { get; set; } = null!;
     
         public string __Permission { get; set; }
+    }
+    
+    public interface IPresentsFormula : IPersist
+    {
+        int? Number1 { get; set; }
+    }
+    
+    [FieldInfoAlias(nameof(Uid), ["m:{{FormulaId}}_{{Name}}!"])]
+    public interface IPresentsFormulaWithUidExpression : IPersist
+    {
+    }
+    
+    public interface IPresentsFormulaWithOperationAlias : IPersist
+    {
+        [Alias(["Op", "Operatie"])]
+        string? Operation { get; set; }
+    }
+    
+    public interface IPresentsFormulaGroup : IPersist
+    {
+        IEnumerable<IPresentsFormulaWithOperationAlias> Formulas { get; set; }
+    }
+    
+    public interface IPresentsPermissionRole : IPermission
+    {
     }
     
     /// <summary>
@@ -507,8 +557,6 @@ public class Presents
     /// </summary>
     public interface IFormulaTypeChanged : IPersist
     {
-        string Operation { get; set; }
-
         string Number1 { get; set; }
         string Number2 { get; set; }
     }

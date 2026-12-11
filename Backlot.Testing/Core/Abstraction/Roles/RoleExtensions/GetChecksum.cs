@@ -1,11 +1,11 @@
-﻿using Autofac;
+﻿using System;
+using Autofac;
 using Backlot.Core;
 using Backlot.Core.Abstraction.Actors;
 using Backlot.Core.Abstraction.Roles;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
 using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.Shared.TestModels;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 // ReSharper disable SuspiciousTypeConversion.Global
@@ -51,7 +51,7 @@ public class GetChecksum
             Number1 = 12,
             Number2 = 10,
             Operation = "sum"
-        }.Presents<IFormula>(); 
+        }.Presents<IChecksumFormula>(); 
         
         var theSame = new FormulaSelf()
         {
@@ -59,7 +59,7 @@ public class GetChecksum
             Number1 = 12,
             Number2 = 10,
             Operation = "sum"
-        }.Presents<IFormula>(); 
+        }.Presents<IChecksumFormula>(); 
         
         // Act
         var chkOrigin = origin.GetChecksum();
@@ -84,13 +84,13 @@ public class GetChecksum
             Number1 = 12,
             Number2 = 10,
             Operation = "sum"
-        }.Presents<IFormula>(); 
+        }.Presents<IChecksumFormula>(); 
         
         var notTheSame = new FormulaSelf()
         {
             Uid = "f5d3c5aa",
             Number2 = 9,
-        }.Presents<IFormula>(); 
+        }.Presents<IChecksumFormula>(); 
         
         // Act
         var chkOrigin = origin.GetChecksum();
@@ -122,7 +122,7 @@ public class GetChecksum
         });
 
         var origin = jOrigin.Presents<IPersist>(); //works even when presenting as another role.
-        var theSame = jTheSame.Presents<IFormula>();
+        var theSame = jTheSame.Presents<IChecksumFormula>();
         
         // Act
         var chkOrigin = origin.GetChecksum();
@@ -155,7 +155,7 @@ public class GetChecksum
         });
 
         var origin = jOrigin.Presents<IPersist>(); //works even when presenting as another role.
-        var update = jUpdate.Presents<IFormula>();
+        var update = jUpdate.Presents<IChecksumFormula>();
         
         // Act
         var chkOrigin = origin.GetChecksum();
@@ -190,7 +190,7 @@ public class GetChecksum
         };
 
         var origin = fOrigin.Presents<IPersist>(); //works even when presenting as another role.
-        var theSame = fTheSame.Presents<IFormula>();
+        var theSame = fTheSame.Presents<IChecksumFormula>();
 
         // Act
         var chkOrigin = origin.GetChecksum();
@@ -222,7 +222,7 @@ public class GetChecksum
         };
 
         var origin = forigin.Presents<IPersist>(); //works even when presenting as another role.
-        var notTheSame = fNotTheSame.Presents<IFormula>();
+        var notTheSame = fNotTheSame.Presents<IChecksumFormula>();
 
         //Act
         var chkOrigin = origin.GetChecksum();
@@ -231,4 +231,35 @@ public class GetChecksum
         // Assert
         Assert.That(chkOrigin, Is.Not.EqualTo(chkNotTheSame));
     }
+    
+    #region Test Models
+
+    public class Formula
+    {
+        public string Operation { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+        public string Uid { get; set; } = null!;
+    }
+
+    public interface IChecksumFormula : IPersist
+    {
+        string? Operation { get; set; }
+        int? Number1 { get; set; }
+        int? Number2 { get; set; }
+    }
+    
+    public class FormulaSelf : IChecksumFormula
+    {
+        public string Operation { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+        public string Name => "Example which is a role it self";
+        public DateTimeOffset? LastModified {get;set;}
+        public string Uid { get; set; } = null!;
+        // make sure "m::7 is returned when permission is not filled in
+        string? IPermission.__Permission { get; set; }
+    }
+
+    #endregion
 }

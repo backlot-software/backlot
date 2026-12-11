@@ -1,9 +1,9 @@
-﻿using Backlot.Core.Abstraction.Actors;
+﻿using Backlot.Core;
+using Backlot.Core.Abstraction.Actors;
 using Backlot.Core.Security;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
 using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.Shared.TestModels;
 using NUnit.Framework;
 
 namespace Backlot.Testing.Core.Security.PermissionControlExtensions;
@@ -38,7 +38,7 @@ public class ManagePermission
             Operation = "sum",
         };
         
-        var role = anonymousObject.Presents<IFormula>();
+        var role = anonymousObject.Presents<IManagePermissionLevelFormula>();
         
         // Act
         role.ManagePermission(p => p.SetMask(PermissionLevel.ReadWrite));
@@ -46,4 +46,12 @@ public class ManagePermission
         // Assert
         Assert.That(role.Permission(), Is.EqualTo(Permission.Create(PermissionLevel.ReadWrite)));
     }
+    
+    #region Test Models
+
+    public interface IManagePermissionLevelFormula : IPermission
+    {
+    }
+
+    #endregion
 }

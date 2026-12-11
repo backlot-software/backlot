@@ -1,16 +1,15 @@
 ﻿using Backlot.Core.Abstraction.Scenarios;
 using Backlot.Core.Security;
-using Backlot.Testing.UseCases.NullAllowedScenarios.Roles;
 
 namespace Backlot.Testing.UseCases.NullAllowedScenarios.Scenarios;
 
 [Scenario(typeof(ProcessWithNullAllowed), access: [Access.Open])]
-public class ProcessWithNullAllowed : Scenario<ProcessWithNullAllowed, ICustomerCard, bool>
+public class ProcessWithNullAllowed : Scenario<ProcessWithNullAllowed, OptionalRoleScenario.ICustomerCard, bool>
 {
-    private readonly ICardPerson _cart;
+    private readonly OptionalRoleScenario.ICardPerson _cart;
 
 
-    public ProcessWithNullAllowed(ICustomerCard role, [NullAllowed] ICardPerson cart) : base(role)
+    public ProcessWithNullAllowed(OptionalRoleScenario.ICustomerCard role, [NullAllowed] OptionalRoleScenario.ICardPerson cart) : base(role)
     {
         _cart = cart;
     }
@@ -22,12 +21,12 @@ public class ProcessWithNullAllowed : Scenario<ProcessWithNullAllowed, ICustomer
 }
 
 [Scenario(typeof(ProcessWithoutNullAllowed), access: [Access.Open])]
-public class ProcessWithoutNullAllowed : Scenario<ProcessWithoutNullAllowed, ICustomerCard, bool>
+public class ProcessWithoutNullAllowed : Scenario<ProcessWithoutNullAllowed, OptionalRoleScenario.ICustomerCard, bool>
 {
-    private readonly ICardPerson _cart;
+    private readonly OptionalRoleScenario.ICardPerson _cart;
 
 
-    public ProcessWithoutNullAllowed(ICustomerCard role, ICardPerson cart) : base(role)
+    public ProcessWithoutNullAllowed(OptionalRoleScenario.ICustomerCard role, OptionalRoleScenario.ICardPerson cart) : base(role)
     {
         _cart = cart;
     }
@@ -39,12 +38,12 @@ public class ProcessWithoutNullAllowed : Scenario<ProcessWithoutNullAllowed, ICu
 }
 
 [Scenario(typeof(ProcessWithoutNullAllowedPersistedRelation), access: [Access.Open])]
-public class ProcessWithoutNullAllowedPersistedRelation : Scenario<ProcessWithoutNullAllowedPersistedRelation, ICustomerCard, bool>
+public class ProcessWithoutNullAllowedPersistedRelation : Scenario<ProcessWithoutNullAllowedPersistedRelation, OptionalRoleScenario.ICustomerCard, bool>
 {
-    private readonly ICardPerson _cart;
+    private readonly OptionalRoleScenario.ICardPerson _cart;
 
 
-    public ProcessWithoutNullAllowedPersistedRelation(ICustomerCard role, IPersistedCardPerson cart) : base(role)
+    public ProcessWithoutNullAllowedPersistedRelation(OptionalRoleScenario.ICustomerCard role, OptionalRoleScenario.IPersistedCardPerson cart) : base(role)
     {
         _cart = cart;
     }

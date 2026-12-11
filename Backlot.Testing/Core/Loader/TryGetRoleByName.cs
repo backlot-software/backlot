@@ -1,5 +1,5 @@
 ﻿using System;
-using Backlot.Testing.Shared.TestModels;
+using Backlot.Core;
 using NUnit.Framework;
 
 namespace Backlot.Testing.Core.Loader;
@@ -9,14 +9,14 @@ public class TryGetRoleByName
     /// <summary>
     /// Verifies valid role names resolve case-insensitively, with or without the leading I.
     /// </summary>
-    [TestCase ("InterfaceStartingWithI", typeof(IInterfaceStartingWithI))]
-    [TestCase ("interfacestartingwithi", typeof(IInterfaceStartingWithI))]
-    [TestCase ("INTERFACESTARTINGWITHI", typeof(IInterfaceStartingWithI))]
-    [TestCase ("IInterfaceStartingWithI", typeof(IInterfaceStartingWithI))]
-    [TestCase("Formula", typeof(IFormula))]
-    [TestCase("formula", typeof(IFormula))]
-    [TestCase("FORMULA", typeof(IFormula))]
-    [TestCase("IFormula", typeof(IFormula))]
+    [TestCase ("InterfaceStartingWithIRole", typeof(IInterfaceStartingWithIRole))]
+    [TestCase ("interfacestartingwithirole", typeof(IInterfaceStartingWithIRole))]
+    [TestCase ("INTERFACESTARTINGWITHIROLE", typeof(IInterfaceStartingWithIRole))]
+    [TestCase ("IInterfaceStartingWithIRole", typeof(IInterfaceStartingWithIRole))]
+    [TestCase("TestRole", typeof(ITestRole))]
+    [TestCase("testrole", typeof(ITestRole))]
+    [TestCase("TESTROLE", typeof(ITestRole))]
+    [TestCase("ITestRole", typeof(ITestRole))]
     public void TryGetRoleByName_ValidRoleName_ReturnsTrueAndExpectedType(string roleName, Type expectedType)
     {
         // Act
@@ -35,7 +35,7 @@ public class TryGetRoleByName
     /// </summary>
     [TestCase ("RoleThatDoesNotExist")]
     [TestCase ("nterfaceStartingWithI")]
-    [TestCase ("FormulaSelf")]
+    [TestCase ("TestSelfRole")]
     
     public void TryGetRoleByName_UnknownRoleName_ReturnsFalseAndNullType(string roleName)
     {
@@ -49,4 +49,20 @@ public class TryGetRoleByName
             Assert.That(actualType, Is.Null);
         });
     }
+
+    #region Test Models
+
+    public interface ITestRole : IRole 
+    {
+    }
+    
+    public interface IInterfaceStartingWithIRole : IRole
+    {
+    }
+    
+    public class TestSelfRole : ITestRole
+    {
+    }
+
+    #endregion
 }

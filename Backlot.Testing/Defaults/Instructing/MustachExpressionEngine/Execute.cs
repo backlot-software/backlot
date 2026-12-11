@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using Backlot.Testing.Shared.TestModels;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
@@ -90,5 +89,17 @@ public class Execute
         // Assert
         Assert.That(value, Is.EqualTo("7_9_sum_023d02600ded"));
     }
+    
+    #region Test Models
+
+    public class Formula
+    {
+        public string Operation { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+        public string Uid { get; set; } = null!;
+    }
+
+    #endregion
     
 }

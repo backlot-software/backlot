@@ -7,12 +7,12 @@ using Autofac;
 using Backlot.Core;
 using Backlot.Core.Abstraction.Actors;
 using Backlot.Core.Abstraction.Roles;
+using Backlot.Core.Json;
 using Backlot.Core.Services;
 using Backlot.Defaults.Roles;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
 using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.Shared.TestModels;
 using NSubstitute;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
@@ -71,7 +71,7 @@ public class RoleTransformation
             Number3 = 3,
             Uid = "595aab9b4c024c15bc49b59c16661a86",
             LastModified = DateTimeOffset.Now.AddDays(-1)
-        }.Presents<IFormula>();
+        }.Presents<ITransformationFormula>();
         
         var revision2 = new FormulaSelf
         {
@@ -81,7 +81,7 @@ public class RoleTransformation
             Number3 = 3,
             Uid = "595aab9b4c024c15bc49b59c16661a86",
             LastModified = DateTimeOffset.Now
-        }.Presents<IFormula>();
+        }.Presents<ITransformationFormula>();
 
         var revisions = new List<Revision>()
         {
@@ -105,8 +105,8 @@ public class RoleTransformation
     
     private static IEnumerable<Revision> SetupJsonWithNullRevisions()
     {
-        var revision1 = "{\"Uid\":\"8f82dbe7a65040c7b53b1ca775e435e8\",\"Number1\":1,\"Number2\":2,\"Operation\":\"sum\"}".Presents<IFormula>();
-        var revision2 = "{\"Uid\":\"8f82dbe7a65040c7b53b1ca775e435e8\",\"Number1\":1,\"Number2\":3,\"Operation\":null}".Presents<IFormula>();
+        var revision1 = "{\"Uid\":\"8f82dbe7a65040c7b53b1ca775e435e8\",\"Number1\":1,\"Number2\":2,\"Operation\":\"sum\"}".Presents<ITransformationFormula>();
+        var revision2 = "{\"Uid\":\"8f82dbe7a65040c7b53b1ca775e435e8\",\"Number1\":1,\"Number2\":3,\"Operation\":null}".Presents<ITransformationFormula>();
         
         var revisions = new List<Revision>()
         {
@@ -170,4 +170,32 @@ public class RoleTransformation
         Assert.That(result["Number2"]?.Value<int>(), Is.EqualTo(3));
         Assert.That(result["Operation"]?.Value<string>(), Is.Null);
     }
+
+    #region Test Models
+
+    public interface ITransformationFormula : IPersist
+    {
+        int? Number1 { get; set; }
+        int? Number2 { get; set; }
+        [Calculated]
+        int? Number3 { get; set; }
+        string? Operation { get; set; }
+    }
+
+    public class FormulaSelf : ITransformationFormula
+    {
+        public string Operation { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+    
+        [Calculated]
+        public int? Number3 { get; set; }
+        public string Name => "Example which is a role it self";
+        public DateTimeOffset? LastModified {get;set;}
+        public string Uid { get; set; } = null!;
+        // make sure "m::7 is returned when permission is not filled in
+        string? IPermission.__Permission { get; set; }
+    }
+
+    #endregion
 }
