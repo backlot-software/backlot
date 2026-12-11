@@ -1,8 +1,10 @@
-﻿using System.Linq;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Backlot.Core;
 using Backlot.Core.Abstraction.Actors;
 using Backlot.Core.Json;
 using Backlot.Testing.Defaults;
-using Backlot.Testing.UseCases.ComplexActor.Roles;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
@@ -186,6 +188,148 @@ public class ComplexActorPresentation
         ""Uid""
       ]
     }";
+
+    #endregion
+
+    #region Test Models
+
+    public interface IAddress
+    {
+      string Street { get; set; }
+      string StreetNumber { get; set; }
+      string ZipCode { get; set; }
+      string City { get; set; }
+    }
+
+    public class Address : IAddress
+    {
+      public string Street { get; set; }
+      public string StreetNumber { get; set; }
+      public string ZipCode { get; set; }
+      public string City { get; set; }
+    }
+    
+    public interface ICustomerRegistration : IPersist
+    {
+        /// <summary>
+        /// Typed enumerable of objects implementing a _self role
+        /// </summary>
+        IEnumerable<PersonSelf> OtherContacts { get; set; }
+
+        /// <summary>
+        /// Enums with string in jsn test we represent these as string
+        /// </summary>
+        ProductType RequestProductType { get; set; }
+
+        /// <summary>
+        /// Enums with int, in jsn test we represent these as an int.
+        /// </summary>
+        FollowUp RequestFollowUp { get; set; }
+    
+        /// <summary>
+        /// nullable date times
+        /// </summary>
+        DateTime? DateOfBirth { get; set; }
+
+        /// <summary>
+        /// None role, with interface
+        /// </summary>
+        Address? ShippingAddress { get; set; }
+    
+        /// <summary>
+        /// _self role as property
+        /// </summary>
+        PersonSelf Me { get; set; }
+    
+        /// <summary>
+        /// role as property
+        /// </summary>
+        IPersonRole PrimaryContact { get; set; }
+    }
+    
+    public class CustomerRegistrationSelf : ICustomerRegistration
+    {
+        public string? __Permission { get; set; }
+        public string Uid { get; set; }
+    
+        /// <summary>
+        /// Typed objects implementing a _self role
+        /// </summary>
+        public IEnumerable<PersonSelf> OtherContacts { get; set; }
+    
+        /// <summary>
+        /// Enums with string in jsn test we represent these as string
+        /// </summary>
+        public ProductType RequestProductType { get; set; }
+    
+        /// <summary>
+        /// Enums with int, in jsn test we represent these as an int.
+        /// </summary>
+        public FollowUp RequestFollowUp { get; set; }
+    
+        public string Name { get; set; }
+    
+        public DateTime? DateOfBirth { get; set; }
+    
+        /// <summary>
+        /// None role, with interface
+        /// </summary>
+        public Address? ShippingAddress { get; set; }
+    
+        /// <summary>
+        /// _self role as property
+        /// </summary>
+        public PersonSelf Me { get; set; }
+    
+        // Example of practices where the Role defines a property to another interfaced role.
+        public PersonSelf PrimaryContact { get; set; }
+        /// <summary>
+        /// role as property = not possible within _selfs
+        /// </summary>
+        IPersonRole ICustomerRegistration.PrimaryContact
+        {
+            get => PrimaryContact; 
+            set => PrimaryContact = (PersonSelf) value;
+        }
+    
+        public DateTimeOffset? LastModified { get; set; }
+    }
+    
+    public enum FollowUp
+    {
+      None = 0,
+      Public = 1,
+      Private = 2,
+      PublicAndPrivate = 3
+    }
+    
+    public enum ProductType
+    {
+      None = 0,
+      Basic = 1,
+      Flexible = 2,
+      NoLimits = 3
+    }
+    
+    public interface IPersonRole : IRole
+    {
+      string FirstName { get; set; }
+      string LastName { get; set; }
+      string Street { get; set; }
+      string City { get; set; }
+      string Notes { get; set; }
+      bool Available { get; set; }
+    }
+
+    public class PersonSelf : IPersonRole
+    {
+      public string FirstName { get; set; }
+      public string LastName { get; set; }
+      public string Street { get; set; }
+      public string City { get; set; }
+      public string Notes { get; set; }
+      public bool Available { get; set; }
+    }
 
     #endregion
 }
