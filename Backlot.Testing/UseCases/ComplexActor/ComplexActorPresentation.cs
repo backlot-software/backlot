@@ -117,7 +117,7 @@ public class ComplexActorPresentation
     {
       // Arrange
       var jObj = JObject.Parse(_strjsn);
-      jObj["__Construct"] = "Backlot.Testing.UseCases.ComplexActor.ComplexActorPresentation+CustomerRegistrationNoRole, Backlot.Testing";
+      jObj["__Construct"] = "Backlot.Testing.UseCases.ComplexActor.Roles.CustomerRegistrationNoRole, Backlot.Testing";
       var strJsnNoRoleConstruct = jObj.ToString();
       
       // Act
@@ -179,7 +179,7 @@ public class ComplexActorPresentation
         ""EmailAddress"": ""bob.johnson@backlot.ws"",
         ""PhoneNumber"": ""555-111-2222""
       },
-      ""__Construct"": ""Backlot.Testing.UseCases.ComplexActor.ComplexActorPresentation+CustomerRegistrationSelf, Backlot.Testing"",
+      ""__Construct"": ""Backlot.Testing.UseCases.ComplexActor.Roles.CustomerRegistrationSelf, Backlot.Testing"",
       ""__Skills"": [
         ""CustomerRegistration"",
         ""Persist"",
@@ -293,13 +293,6 @@ public class ComplexActorPresentation
         }
     
         public DateTimeOffset? LastModified { get; set; }
-    }
-    
-    /// <summary>
-    /// Represents a legacy construction type that does not implement IRole.
-    /// </summary>
-    public class CustomerRegistrationNoRole //Rider shows no usages. However, the legacy construction test references it indirectly through the __Construct string.
-    {
     }
     
     public enum FollowUp
