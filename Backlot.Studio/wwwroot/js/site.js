@@ -104,3 +104,17 @@ if (!window.__jsonExpandBound) {
         viewer.classList.toggle('expanded');
     });
 }
+// Chat: after a Turbo Stream appended an answer, scroll it into view and focus the new question box.
+if (!window.__chatStreamBound) {
+    window.__chatStreamBound = true;
+    document.addEventListener('turbo:before-stream-render', function (e) {
+        if (e.target.getAttribute('target') !== 'chat-form') return;
+
+        const render = e.detail.render;
+        e.detail.render = async function (stream) {
+            await render(stream);
+            document.getElementById('chat-messages')?.lastElementChild?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+            document.getElementById('chat-question')?.focus();
+        };
+    });
+}

@@ -1,9 +1,11 @@
 using Backlot.Authentication.Razor;
+using Backlot.Services.AI;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
+// ReSharper disable InconsistentNaming
 
 namespace Backlot.Studio;
 
@@ -75,7 +77,19 @@ public static class BacklotStudioExtensions
             configureSignIn?.Invoke(signIn);
         });
 
-        AddStudioRazorPages(services, options);
+        // The Chat page (and its MCP client) is only loaded when a chat model endpoint is configured
+        // (BacklotAI:Endpoint); without one the page and its menu item are left out entirely.
+        var includeAI = !string.IsNullOrWhiteSpace(
+            configuration?[$"{BacklotAIOptions.SectionName}:{nameof(BacklotAIOptions.Endpoint)}"]);
+
+        if (includeAI)
+        {
+            // An OpenAI-compatible model answering through the Backlot MCP endpoint, configured by
+            // the "BacklotAI" section. Without a model configured the page says so.
+            services.AddBacklotAI(configuration);
+        }
+        
+        AddStudioRazorPages(services, options, includeAI);
 
         return services;
     }
@@ -116,7 +130,7 @@ public static class BacklotStudioExtensions
         return app;
     }
 
-    private static void AddStudioRazorPages(IServiceCollection services, BacklotStudioOptions options)
+    private static void AddStudioRazorPages(IServiceCollection services, BacklotStudioOptions options, bool includeAI)
     {
         services.AddRazorPages()
             .ConfigureApplicationPartManager(manager =>
@@ -140,6 +154,12 @@ public static class BacklotStudioExtensions
         {
             // Scoped to the area, so the host's own pages keep their own (or no) authorization.
             razorPages.Conventions.RequireBacklotSignInForArea(BacklotStudioDefaults.AreaName);
+
+            // Without AI the chat page has no IBacklotChat to work with: it gets no route, so
+            // /chat is a 404 rather than a failing page.
+            if (!includeAI)
+                razorPages.Conventions.AddAreaPageRouteModelConvention(
+                    BacklotStudioDefaults.AreaName, "/Chat/Index", model => model.Selectors.Clear());
 
             // Every Studio page declares an absolute route (@page "/roles/{RoleType?}"), which is
             // rewritten here to sit under the mount path. Conventions run when the page routes are

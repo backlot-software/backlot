@@ -24,6 +24,9 @@
     <Project Path="Backlot.Authentication.Basic/Backlot.Authentication.Basic.csproj" />
     <Project Path="Backlot.Authentication.Razor/Backlot.Authentication.Razor.csproj" />
   </Folder>
+  <Folder Name="/Backlot/Infrastructure/AI/">
+    <Project Path="Backlot.Services.AI/Backlot.Services.AI.csproj" />
+  </Folder>
   <Folder Name="/Backlot/Infrastructure/Databases/">
     <Project Path="Backlot.Services.LiteDB/Backlot.Services.LiteDB.csproj" />
     <Project Path="Backlot.Services.RavenDB/Backlot.Services.RavenDb.csproj" />
@@ -37,6 +40,7 @@
     <Project Path="Backlot.Functions/Backlot.Functions.csproj" />
     <Project Path="Backlot.Http.DependencyInjection.Autofac/Backlot.Http.DependencyInjection.Autofac.csproj" />
     <Project Path="Backlot.Http/Backlot.Http.csproj" />
+    <Project Path="Backlot.Mcp/Backlot.Mcp.csproj" />
     <Project Path="Backlot.WebApp/Backlot.WebApp.csproj" />
   </Folder>
   <Folder Name="/Backlot/Server/Formatters/">
