@@ -1,9 +1,9 @@
-﻿using Backlot.Core.Abstraction.Actors;
+﻿using Backlot.Core;
+using Backlot.Core.Abstraction.Actors;
 using Backlot.Core.Security;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
 using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.Shared.TestModels;
 using NUnit.Framework;
 
 namespace Backlot.Testing.Core.Security.PermissionControlExtensions;
@@ -30,7 +30,7 @@ public class CurrentUserPermissionLevel
     public void CurrentUserPermissionLevel_GroupHasHigherLevelThanMask_ReturnsMaskPermissionLevel()
     {
         // Arrange
-        var role = Acting.New<IFormula>();
+        var role = Acting.New<ICurrentUserPermissionLevelFormula>();
         role.Number1 = 7;
         role.Number2 = 9;
         role.Operation = "sum";
@@ -55,7 +55,7 @@ public class CurrentUserPermissionLevel
     public void CurrentUserPermissionLevel_WildcardHasHigherLevelThanGroup_ReturnsWildcardPermissionLevel()
     {
         // Arrange
-        var role = Acting.New<IFormula>();
+        var role = Acting.New<ICurrentUserPermissionLevelFormula>();
         role.Number1 = 7;
         role.Number2 = 9;
         role.Operation = "sum";
@@ -80,7 +80,7 @@ public class CurrentUserPermissionLevel
     public void CurrentUserPermissionLevel_TwoGroupsWithDifferentLevels_ReturnsHighestGroupPermissionLevel()
     {
         // Arrange
-        var role = Acting.New<IFormula>();
+        var role = Acting.New<ICurrentUserPermissionLevelFormula>();
         role.Number1 = 7;
         role.Number2 = 9;
         role.Operation = "sum";
@@ -105,7 +105,7 @@ public class CurrentUserPermissionLevel
     public void CurrentUserPermissionLevel_ExplicitUserPermissionSet_ReturnsUserPermissionLevel()
     {
         // Arrange
-        var role = Acting.New<IFormula>();
+        var role = Acting.New<ICurrentUserPermissionLevelFormula>();
         role.Number1 = 7;
         role.Number2 = 9;
         role.Operation = "sum";
@@ -123,4 +123,15 @@ public class CurrentUserPermissionLevel
         // Assert
         Assert.That(result, Is.EqualTo(PermissionLevel.Read));
     }
+    
+    #region Test Models
+
+    public interface ICurrentUserPermissionLevelFormula : IPermission
+    {
+        int Number1 { get; set; }
+        int Number2 { get; set; }
+        string Operation { get; set; }
+    }
+
+    #endregion
 }

@@ -10,7 +10,6 @@ using Backlot.Core.Services;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
 using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.UseCases.NullAllowedScenarios.Roles;
 using Backlot.Testing.UseCases.NullAllowedScenarios.Scenarios;
 using NUnit.Framework;
 
@@ -149,4 +148,25 @@ public class OptionalRoleScenario
         // Assert
         Assert.That(result,  Is.True);
     }
+
+    #region Test Models
+
+    public interface ICardPerson : IRole
+    {
+        string FirstName { get; set; }
+        string LastName { get; set; }
+    }
+
+    public interface IPersistedCardPerson : ICardPerson, IPersist
+    {
+    
+    }
+    
+    public interface ICustomerCard : IRole, IPersist
+    {
+        string CardCode { get; set; }
+        string BarCode { get; set; }
+    }
+
+    #endregion
 }

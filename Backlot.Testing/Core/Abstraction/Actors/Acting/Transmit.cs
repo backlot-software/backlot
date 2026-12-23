@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using Backlot.Core;
 using Backlot.Core.Abstraction.Actors;
 using Backlot.Testing.Defaults;
-using Backlot.Testing.Shared.TestModels;
 using NUnit.Framework;
 // ReSharper disable SuspiciousTypeConversion.Global
 
@@ -39,10 +39,10 @@ public class Transmit
             Operation = "sum"
         };
         
-        var formula = initial.Presents<IFormula>();
+        var formula = initial.Presents<ITransmitFormula>();
 
         // Act
-        var destination = formula.Transmit<IFormula, INumberBase>();
+        var destination = formula.Transmit<ITransmitFormula, ITransmitNumberBase>();
         var actor = ((IProxiedRole)destination).Actor as IDictionary<string, object>;
 
         // Assert
@@ -70,12 +70,35 @@ public class Transmit
             Operation = "sum"
         };
 
-        var formula = initial.Presents<IFormula>();
+        var formula = initial.Presents<ITransmitFormula>();
         
         // Act & Assert
         Assert.Throws<ArgumentException>(() =>
         {
-            formula.Transmit<IFormula, IFormula>();
+            formula.Transmit<ITransmitFormula, ITransmitFormula>();
         });
     }
+
+    #region Test Models
+
+    public class Formula
+    {
+        public string Operation { get; set; } = null!;
+        public int? Number1 { get; set; }
+        public int? Number2 { get; set; }
+        public string Uid { get; set; } = null!;
+    }
+
+    public interface ITransmitNumberBase : IRole
+    {
+        int? Number1 { get; set; }
+        int? Number2 { get; set; }
+    }
+
+    public interface ITransmitFormula : ITransmitNumberBase, IPersist
+    {
+        string Operation { get; set; }
+    }
+
+    #endregion
 }

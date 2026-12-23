@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
+using Autofac;
 using Backlot.Core;
 using Backlot.Core.Abstraction.Actors;
 using Backlot.Core.Json;
+using Backlot.Core.Services;
+using Backlot.Defaults.Instructing;
 using Backlot.Testing.Defaults;
 using Backlot.Testing.Defaults.Fakes;
-using Backlot.Testing.Shared.Directors;
-using Backlot.Testing.Shared.TestModels;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 // ReSharper disable SuspiciousTypeConversion.Global
@@ -37,7 +38,7 @@ public class Intercept
     {
         Initialize.BuildApp(builder =>
             builder.ConfigureBacklot(
-                (config, b) => new AliasDirector(
+                (config, b) => new InterceptAliasDirector(
                     new FakeStorage(), config, b)));
     }
 
@@ -60,7 +61,7 @@ public class Intercept
             Operation = "sum"
         });
         
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IInterceptFormula>();
         var jProxy = (IJProxy)role;
 
         var initialActorValue = jProxy.JActor["Number1"]?.Value<int?>();
@@ -112,7 +113,7 @@ public class Intercept
             }
         });
         
-        var role = origin.Presents<IFormulaGroup>();
+        var role = origin.Presents<IInterceptFormulaGroup>();
         var jProxy = (IJProxy)role;
 
         var initialActorValue = jProxy.JActor["Formulas"]?[0]?["Number1"]?.Value<int?>();
@@ -160,7 +161,7 @@ public class Intercept
             }
         });
         
-        var role = origin.Presents<IFormulaGroupTyped>();
+        var role = origin.Presents<IInterceptFormulaGroupTyped>();
         var jProxy = (IJProxy)role;
 
         var initialActorValue = jProxy.JActor["Formulas"]?[0]?["Number1"]?.Value<int?>();
@@ -208,7 +209,7 @@ public class Intercept
             }
         });
         
-        var role = origin.Presents<IFormulaGroupSelf>();
+        var role = origin.Presents<IInterceptFormulaGroupSelf>();
         var jProxy = (IJProxy)role;
 
         var initialActorValue = jProxy.JActor["Formulas"]?[0]?["Number1"]?.Value<int?>();
@@ -247,7 +248,7 @@ public class Intercept
             Op = "sum"
         });
         
-        var role = origin.Presents<IFormula>();
+        var role = origin.Presents<IInterceptFormulaWithAlias>();
         var jProxy = (IJProxy)role;
 
         // Act
@@ -264,16 +265,61 @@ public class Intercept
         });
     }
 
-    #region Test Models
+    #region Fixture Specific Custom Directors
 
-    public interface IFormulaGroupTyped : IPersist
+    private class InterceptAliasDirector(
+        IFileSystem fileSystem,
+        IConfigurationManager configuration,
+        ContainerBuilder builder)
+        : FakeDefaultDirector(fileSystem, configuration, builder)
+    {
+        public override void Incept()
+        {
+            AssignInstructorFor<IInterceptFormulaWithAlias>(Instructors.AliasInitializer);
+        }
+    }
+
+    #endregion
+
+    #region Test Models
+    
+    public class Formula
+    {
+        public int? Number1 { get; set; }
+    }
+    
+    public interface IInterceptFormulaGroupTyped : IPersist
     {
         IEnumerable<Formula> Formulas { get; set; }
     }
+    
+    public interface IInterceptFormula : IRole
+    {
+        int? Number1 { get; set; }
+    }
 
-    public interface IFormulaGroupSelf : IPersist
+    public interface IInterceptFormulaGroup : IPersist
+    {
+        IEnumerable<IInterceptFormula> Formulas { get; set; }
+    }
+    
+    public class FormulaSelf : IInterceptFormula
+    {
+        public int? Number1 { get; set; }
+    }
+
+    public interface IInterceptFormulaGroupSelf : IPersist
     {
         IEnumerable<FormulaSelf> Formulas { get; set; }
+    }
+    
+    public interface IInterceptFormulaWithAlias : IPersist
+    {
+        [Alias(["Op"])]
+        string? Operation { get; set; }
+
+        [Calculated]
+        int? Number3 { get; set; }
     }
 
     #endregion
