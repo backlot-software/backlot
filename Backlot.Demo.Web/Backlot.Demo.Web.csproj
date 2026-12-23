@@ -29,10 +29,14 @@
 
     <ItemGroup>
       <None Include="_local.jsonsettings.json">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       </None>
         <None Include="usersandgroups.json" Condition="Exists('usersandgroups.json')">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
+    </ItemGroup>
+
+    <ItemGroup>
+      <_ContentIncludedByDefault Remove="Pages\Portal\Index.cshtml" />
     </ItemGroup>
 </Project>

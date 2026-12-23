@@ -85,7 +85,8 @@ Since we use default Microsoft.Extensions.Logging you can configure logging the 
 
 ## Authentication
 
-The Backlot.Start is using Backlot.Authentication.Basic. We advice you to use a different authentication provider for production environments (like Auth0 or Authentication.BuiltIn).
+The Backlot.Start is using Backlot.Authentication.Basic. We advice you to use a different authentication provider for production environments like provided by [Backlot.Authentication.Bearer](https://github.com/backlot-software/Backlot.Authentication.Bearer).
+
 For Basic Authentication the `usersandgroups.json` need to contain a hashed version of a password. We also advice you to ignore this file in your .gitignore.
 
 Example:
